@@ -1,0 +1,37 @@
+#call{
+  width:min(90vw,360px,52vh);width:min(90vw,360px,52dvh);
+  height:auto;aspect-ratio:9/16;padding:0;overflow:hidden;
+  border-radius:28px;background:#081632 url(../images/night.jpg) left top/auto 145%;
+  color:#fff5da;isolation:isolate
+}
+#call[open]{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#call::backdrop{background:#020a1aea}
+#call video,#call:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#call video{object-fit:cover;visibility:hidden}
+#call:after{content:'';background:linear-gradient(#04112b66,transparent 46%,#04112bf7 95%);z-index:-1}
+.call-top{padding-top:10%;width:100%;font-size:14px;line-height:1.45}
+#callStatus{color:var(--gold);font-variant-numeric:tabular-nums}
+#caller{font:normal 42px/1 Georgia;margin:9px auto 12px}
+.portrait{width:46%;border-radius:50%;border:1px solid #ffdc9999;background:#152845}
+[data-mode=ring] .portrait{animation:ring 2s infinite}
+@keyframes ring{from{box-shadow:0 0 0 0 #ffda9088}to{box-shadow:0 0 0 25px transparent}}
+#callSub{font:italic 20px/1.2 Georgia;padding:0 7%;text-shadow:0 1px 5px #000}
+#callSub:empty{display:none}
+.call-actions{display:flex;justify-content:center;gap:8px;width:100%;padding:0 6px 8%}
+#call button{font:600 clamp(12px,3.4vw,14px) system-ui;width:auto;padding:0 14px;min-height:46px;color:white;border:0}
+#answer{background:#187450}
+#hangup{background:#ae323b}
+#sound{background:#193257}
+#call[data-mode=live] video{visibility:visible}
+#call[data-mode=live] .post,#call[data-mode=live] .portrait,#call[data-mode=live] #answer,#call:not([data-mode=live]) #sound{display:none}
+#call[data-mode=live] #callSub{margin-top:auto;margin-bottom:8%}
+#call[data-mode=live] .call-top{padding-top:6%;text-shadow:0 1px 5px #000}
+#call[data-mode=live] h2{font-size:26px;margin:0}
+@media(max-height:520px){
+ #call{width:min(92vw,420px);height:92vh;aspect-ratio:auto;background-color:#081632}
+ #call video{object-fit:contain;background:#061129}
+ #call .portrait{display:none}
+ .call-top,.call-actions{padding:8px 0}
+ #caller{font-size:26px}
+ #call[data-mode=live] #callSub{margin-bottom:4px}
+}

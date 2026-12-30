@@ -17,7 +17,12 @@ function openMagic(letter){
   if(hour>=23 || hour<6) say('Тс-с-с… Ева уснула на посту. Давай тихонько, на цыпочках.')
 }
 
+let evaTaps=0
 el('eva').onclick=()=>{
+  if(++evaTaps%3===0){
+    offerEvaCall(delivered)
+    return
+  }
   const lines=delivered ? [
     'Я первая услышала сани! Теперь можно мне мою премию сыром?',
     'Подарок вручён. Коробку и шуршащую бумагу беру на себя.'

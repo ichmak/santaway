@@ -11,7 +11,9 @@
 <script defer src="assets/js/app.js?v=magic1"></script>
 <script defer src="assets/js/journey.js?v=magic1"></script>
 <link rel="stylesheet" href="assets/css/magic.css">
-<script defer src="assets/js/magic.js"></script>
+<script defer src="assets/js/magic.js?v=call1"></script>
+<link rel="stylesheet" href="assets/css/call.css">
+<script defer src="assets/js/call.js"></script>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="ray" d="M12 12V1m-3 3 3 3 3-3"/>
@@ -106,4 +108,17 @@
 <div id="snow" aria-hidden="true"></div>
 <div id="reply" role="status"></div>
 <dialog><form method="dialog"><button aria-label="Закрыть">×</button></form><small id="letterTitle">Только для тебя</small><p id="letter"></p>♡</dialog>
+<dialog id="call" aria-labelledby="caller" data-mode="ring">
+<video id="evaVideo" muted playsinline preload="none" src="assets/video/eva.mp4"></video>
+<div class="call-top"><div id="callStatus" role="status">Входящий видеозвонок</div>
+<h2 id="caller">Ева</h2>
+<div class="post">Начальник отдела контроля доставки<br>Северный полюс</div></div>
+<img src="assets/images/eva.webp" alt="" class="portrait">
+<div id="callSub" aria-live="polite"></div>
+<div class="call-actions">
+<button id="answer">Принять вызов</button>
+<button id="sound">Включить звук</button>
+<button id="hangup">Отклонить</button>
+</div>
+</dialog>
 </body></html>
