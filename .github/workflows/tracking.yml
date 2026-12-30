@@ -1,0 +1,56 @@
+name: Santa Express
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: santa-pages
+jobs:
+  publish:
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Refresh
+        if: github.event_name != 'push'
+        env:
+          TRACK_MODE: ${{ vars.TRACK_MODE }}
+          TRACK_TOKEN: ${{ secrets.TRACK_TOKEN }}
+          TRACK_NUMBER: ${{ secrets.TRACK_NUMBER }}
+          TRACK_CARRIER: ${{ secrets.TRACK_CARRIER }}
+        run: python3 scripts/update-tracking.py
+      - id: changes
+        run: |
+          if ! git diff --quiet -- data/tracking.json; then
+            git config user.name github-actions
+            git config user.email github-actions[bot]@users.noreply.github.com
+            git add data/tracking.json
+            git commit -m "Update delivery stage or estimate"
+            git push origin HEAD:main
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: github.event_name != 'schedule' || steps.changes.outputs.changed == 'yes'
+        run: |
+          mkdir -p public/data
+          cp -R index.html assets public/
+          cp data/config.json data/tracking.json public/data/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'schedule' || steps.changes.outputs.changed == 'yes'
+        with:
+          path: public
+  deploy:
+    needs: publish
+    if: github.event_name != 'schedule' || needs.publish.outputs.changed == 'yes'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
