@@ -1,21 +1,13 @@
-async function initCoupons(){
-  const link = new URLSearchParams(location.hash.slice(1))
-  const couponUrl = link.get('app')
-  const couponKey = link.get('ticket')
-  if(couponKey && couponUrl){
+async function initCoupons(pin){
+  // Discard obsolete private links. Never persist PINs or access tokens.
+  if(new URLSearchParams(location.hash.slice(1)).has('ticket')){
     history.replaceState(null,'',location.pathname+location.search)
-    try { sessionStorage.setItem('coupons', JSON.stringify([couponUrl,couponKey])) } catch {}
   }
-  let access = [couponUrl,couponKey]
-  if(!couponKey){
-    try { access = JSON.parse(sessionStorage.getItem('coupons')) || access } catch {}
-  }
-  return loadCoupons(...access)
-}
-async function loadCoupons(couponUrl,couponKey){
+  try { sessionStorage.removeItem('coupons') } catch {}
+  const couponUrl = 'https://script.google.com/macros/s/AKfycbzwm3Zw3sEYnEQ-CwSsDBrLskZcP5z51BBDx5yEOpYdsdFe-YqBN2WttBvDba6QIJBC/exec'
+  let token
   const cfg = await read('coupons')
   if(!cfg.items?.length) return
-  const configured = couponKey && /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(couponUrl)
   let bot = false
   const dialog = el('voucher')
   const note = el('note')
@@ -33,11 +25,15 @@ async function loadCoupons(couponUrl,couponKey){
       const response = await fetch(couponUrl,{
         method:'POST', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal,
         headers:{'Content-Type':'text/plain;charset=UTF-8'},
-        body:JSON.stringify({action,key:couponKey,...body})
+        body:JSON.stringify({action,token,...body})
       })
       if(!response.ok) throw Error()
       const result = await response.json()
       if(!result.ok || !result.states) throw Error()
+      if(action==='login'){
+        if(!result.token) throw Error()
+        token=result.token
+      }
       return result.states
     }finally{clearTimeout(timer)}
   }
@@ -132,7 +128,7 @@ async function loadCoupons(couponUrl,couponKey){
   }
 
   async function sync(){
-    if(!configured || busy || checking || document.hidden) return
+    if(!token || busy || checking || document.hidden) return
     checking = true
     const pending = revision
     try{
@@ -146,12 +142,17 @@ async function loadCoupons(couponUrl,couponKey){
     }catch{ if(!dialog.open && !busy) setMode(false) }
     finally{checking=false}
   }
+  try {
+    states = await api('login',{pin})
+    setMode(true)
+  } catch {
+    setMode(false)
+  } finally { pin = null }
   el('couponTitle').textContent = cfg.title
   el('couponIntro').textContent = cfg.intro
   render()
   el('coupons').hidden = false
-  if(configured){
-    sync()
+  if(token){
     setInterval(sync,60000)
     document.addEventListener('visibilitychange',sync)
     dialog.addEventListener('close',()=>{ if(!bot) sync() })

@@ -1,3 +1,4 @@
+import {randomUUID,createHash} from 'node:crypto'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -16,10 +17,14 @@ test('Google coupons: authorisation, no duplicate, callback owner, no stored com
     getRange:i=>({setValues:([r])=>data[i-1].splice(1,3,...r)})
   }
   let sends=0, fail=false, locked=false
+  const sessions=new Map()
+  const digest=val=>createHash('sha256').update(val).digest()
   const context={
-    COUPON_KEY:'key',
+    PIN_SALT:'fixture', PIN_HASH:digest('fixture1234').toString('base64'),
+    Utilities:{getUuid:randomUUID,DigestAlgorithm:{},computeDigest:(_,val)=>digest(val),base64Encode:v=>v.toString('base64')},
+    CacheService:{getScriptCache:()=>({get:k=>sessions.get(k),put:(k,v)=>sessions.set(k,v)})},
     SpreadsheetApp:{openById:()=>({getSheetByName:()=>sheet}),flush(){}},
-    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>props[k]=v,deleteProperty:k=>delete props[k]})},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:t=>({setMimeType:()=>JSON.parse(t)})},
     HtmlService:{createHtmlOutput:s=>s},
     LockService:{getScriptLock:()=>({waitLock(){assert.ok(!locked);locked=true},releaseLock(){locked=false}})},
@@ -42,8 +47,14 @@ test('Google coupons: authorisation, no duplicate, callback owner, no stored com
   assert.equal(context.pair_(fake,msg),true)
   assert.equal(context.pair_(fake,msg),false)
   const post=(body,pathInfo='')=>context.doPost({parameter:{callback:pathInfo.split('/')[1]},postData:{contents:JSON.stringify(body)}})
-  const status=()=>post({key:'key',action:'status'}).states[ids[0]]
-  const claim=()=>post({key:'key',action:'claim',id:ids[0],comment:'private'})
+  const login=pin=>post({action:'login',pin})
+  for(let i=0;i<5;i++) assert.equal(login('0000').ok,false)
+  assert.equal(login('1234').ok,false)
+  props.LOGIN_LIMIT=null
+  const {token}=login('1234')
+  assert.equal(token.length,72)
+  const status=()=>post({token,action:'status'}).states[ids[0]]
+  const claim=()=>post({token,action:'claim',id:ids[0],comment:'private'})
   const callback=(stage,user=42,hook='hook')=>post({callback_query:{
     from:{id:user},message:{chat:{id:42},message_id:7},data:stage+':'+ids[0],id:'cb'
   }},'callback/'+hook)
@@ -63,5 +74,7 @@ test('Google coupons: authorisation, no duplicate, callback owner, no stored com
   callback('done')
   callback('accepted')
   assert.equal(status(),'done')
+  sessions.clear()
+  assert.equal(claim().ok,false)
   assert.ok(!JSON.stringify(data).includes('private'))
 })

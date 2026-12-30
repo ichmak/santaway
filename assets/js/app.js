@@ -76,12 +76,12 @@ el('gate').onsubmit=async event=>{
     const letter=JSON.parse(new TextDecoder().decode(clear))
     el('name').textContent=letter.name+'!'
     openMagic(letter)
+    initCoupons(pin.value).catch(()=>{})
     pin.value=''
     el('gate').remove()
     document.querySelector('main').hidden=false
     window.scrollTo(0,0)
     refresh()
-    initCoupons().catch(()=>{})
     setInterval(tick,1000)
     setInterval(refresh,300000)
   } catch(error) {

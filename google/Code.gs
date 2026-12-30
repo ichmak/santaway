@@ -54,6 +54,25 @@ function doGet() {
   return output_({ready:PropertiesService.getScriptProperties().getProperty('READY')==='yes'})
 }
 
+// Called under the script lock. No PIN or session is written to the sheet.
+function login_(pin,props) {
+  const now=Date.now()
+  const limit=JSON.parse(props.getProperty('LOGIN_LIMIT') || 'null')
+  const window=limit && limit.until>now ? limit : {until:now+600000,attempts:0}
+  if (window.attempts>=5) return null
+  if (typeof pin!=='string' || !/^\d{4}$/.test(pin)) return null
+  const hash=Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,PIN_SALT+pin))
+  if (hash!==PIN_HASH) {
+    window.attempts++
+    props.setProperty('LOGIN_LIMIT',JSON.stringify(window))
+    return null
+  }
+  props.deleteProperty('LOGIN_LIMIT')
+  const token=Utilities.getUuid()+Utilities.getUuid()
+  CacheService.getScriptCache().put('session:'+token,'active',7200)
+  return token
+}
+
 function doPost(e) {
   const props = PropertiesService.getScriptProperties()
   const hook = props.getProperty('HOOK')
@@ -61,10 +80,17 @@ function doPost(e) {
   if ((!callback && props.getProperty('READY')!=='yes') || !e.postData || e.postData.length>16384) return output_({ok:false})
   let input
   try { input=JSON.parse(e.postData.contents) } catch (_) { return output_({ok:false}) }
-  if (!callback && (input?.key!==COUPON_KEY || !['status','claim'].includes(input.action))) return output_({ok:false})
+  const login=!callback && input?.action==='login'
+  if (!callback && !login) {
+    if (!['status','claim'].includes(input?.action) || typeof input.token!=='string' ||
+      input.token.length!==72 || CacheService.getScriptCache().get('session:'+input.token)!=='active')
+      return output_({ok:false})
+  }
   const lock=LockService.getScriptLock()
   lock.waitLock(12000)
   try {
+    const token=login ? login_(input.pin,props) : undefined
+    if (login && !token) return output_({ok:false})
     if (callback && !input.callback_query) {
       if (pair_(props,input.message)) {
         props.setProperty('READY','yes')
@@ -80,7 +106,7 @@ function doPost(e) {
       return HtmlService.createHtmlOutput('OK')
     }
     if (input.action==='claim') claim_(input,owner,rows,sheet)
-    return output_({ok:true,states:Object.fromEntries(rows.map(row=>[row[0],row[1]]))})
+    return output_({ok:true,token,states:Object.fromEntries(rows.map(row=>[row[0],row[1]]))})
   } finally {
     try { SpreadsheetApp.flush() } finally { lock.releaseLock() }
   }
