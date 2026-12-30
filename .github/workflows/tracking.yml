@@ -67,7 +67,7 @@ jobs:
         run: |
           mkdir -p public/data
           cp -R index.html assets public/
-          cp data/config.json data/tracking.json public/data/
+          cp data/config.json data/coupons.json data/tracking.json public/data/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'schedule' || steps.changes.outputs.changed == 'yes'
         with:

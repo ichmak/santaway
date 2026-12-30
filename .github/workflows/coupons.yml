@@ -1,0 +1,31 @@
+name: Купоны — Telegram
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Развернуть Worker и подключить бота (без галочки только проверка токена)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  telegram:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test worker/test.mjs
+      - name: Telegram
+        env:
+          DEPLOY: ${{ inputs.deploy }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          COUPON_KEY: ${{ secrets.COUPON_KEY }}
+        run: node worker/setup.mjs

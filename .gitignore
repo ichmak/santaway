@@ -3,3 +3,5 @@
 private/
 .env*
 __pycache__/
+.wrangler/
+.dev.vars*
