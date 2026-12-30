@@ -6,8 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#061129">
 <title>Santa Express • Письмо с Северного полюса</title>
+<link rel="stylesheet" href="assets/css/journey.css">
 <link rel="stylesheet" href="assets/css/style.css">
 <script defer src="assets/js/app.js"></script>
+<script defer src="assets/js/journey.js"></script>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="ray" d="M12 12V1m-3 3 3 3 3-3"/>
@@ -47,6 +49,47 @@
 <h2 id="state">Ждём весточку от эльфов</h2>
 <div id="route" role="progressbar" aria-label="Путь подарка"></div>
 <div class="labels"><span>Северный полюс</span><span>Твой дом</span></div>
+<figure id="journey" data-place="0" class="paused">
+<small>Сказочный маршрут</small>
+<div class="panorama" aria-hidden="true">
+<div class="team">
+<svg viewBox="0 0 310 100">
+<defs>
+<linearGradient id="tail"><stop stop-color="#ffe499" stop-opacity="0"/><stop offset="1" stop-color="#ffe499"/></linearGradient>
+<g id="buck">
+<path d="M7 43Q0 41 1 32L11 37Q19 33 33 36Q43 37 47 20L40 13L51 16Q57 11 63 18L72 22Q72 30 59 26L52 45Q48 56 33 52L19 51Q6 58 7 43Z"/>
+<path d="M52 17Q48 8 35 6L29 0M41 8L39 0M49 11L48 3M56 16L60 6L59 0M60 7L67 2" fill="none" stroke="#ffe2a1" stroke-width="2.4"/>
+<path d="M45 31L55 36" stroke="#f04331" stroke-width="5"/>
+<circle cx="48" cy="37" r="3" fill="#ffdb78"/><circle cx="61" cy="20" r="1.6" fill="white"/>
+<g fill="none" stroke="#26191e" stroke-width="5">
+<path class="hoof rear" d="M14 46L18 60L10 76"/>
+<path class="hoof front" d="M43 46L49 61L46 76"/>
+<path class="hoof front" d="M18 45L21 60L18 76"/>
+<path class="hoof rear" d="M38 46L40 61L36 76"/>
+</g></g></defs>
+<g stroke="url(#tail)" fill="none"><path d="M-112 123Q5 68 45 78" stroke-width="4"/><path d="M-90 87Q3 59 47 70" stroke-dasharray="2 8" stroke-width="5"/><path d="M-155 117Q5 73 38 86" stroke-dasharray="1 9" stroke-width="3"/></g>
+<path d="M93 50Q147 83 178 47Q240 79 277 47" fill="none" stroke="#ffda90" stroke-width="2"/>
+<g fill="#29191e" stroke="#ffc776" stroke-width="1.3">
+<use href="#buck" x="130" y="12"/><use href="#buck" x="229" y="12"/>
+</g>
+<circle cx="301" cy="35" r="4" fill="#ff5845"/>
+<g stroke="#ffdb84" stroke-width="3">
+<path d="M8 59Q2 33 34 27L27 17L46 20L39 28Q62 32 59 60" fill="#942434"/>
+<path d="M47 61Q48 25 72 30L101 47L98 56L79 50L83 67" fill="#ce3032"/>
+<circle cx="72" cy="27" r="12" fill="#efb990"/>
+<path d="M57 25Q59 7 47 14Q67 -1 84 19Z" fill="#d32231"/>
+<path d="M61 27Q72 36 84 28Q83 50 61 48Z" fill="white" stroke="white"/>
+<path d="M6 48Q26 42 45 58Q80 66 102 53L119 48Q106 81 71 78H32Z" fill="#ad1930"/>
+<path d="M43 78L38 88M82 78L76 88M19 89H98Q127 89 120 74Q112 69 111 80" fill="none" stroke-width="5"/>
+</g></svg>
+</div>
+<div class="seal">✦ Таможня ✦<br>Москва</div>
+</div>
+<figcaption id="caption"></figcaption>
+<div class="chapters" role="group" aria-label="Сцены путешествия">
+<button>Океан</button><button>Москва</button><button>Петербург</button><button id="play" aria-label="Пауза">Ⅱ</button>
+</div>
+</figure>
 <div id="arrival"><small>Ожидаем прибытия</small><h2 id="date"></h2><div id="clock"></div></div>
 <details><summary>Бортовой журнал</summary><ol id="log"></ol></details>
 <footer>✦ &nbsp; Santa Express &nbsp; ✦</footer>
