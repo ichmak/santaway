@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#061129">
 <title>Santa Express • Письмо с Северного полюса</title>
-<link rel="stylesheet" href="assets/css/journey.css">
+<link rel="stylesheet" href="assets/css/journey.css?v=stage1">
 <link rel="stylesheet" href="assets/css/style.css">
-<script defer src="assets/js/app.js"></script>
-<script defer src="assets/js/journey.js"></script>
+<script defer src="assets/js/app.js?v=stage1"></script>
+<script defer src="assets/js/journey.js?v=stage1"></script>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="ray" d="M12 12V1m-3 3 3 3 3-3"/>
@@ -49,7 +49,7 @@
 <h2 id="state">Ждём весточку от эльфов</h2>
 <div id="route" role="progressbar" aria-label="Путь подарка"></div>
 <div class="labels"><span>Северный полюс</span><span>Твой дом</span></div>
-<figure id="journey" data-place="0" class="paused">
+<figure id="journey" hidden class="paused">
 <small>Сказочный маршрут</small>
 <div class="panorama" aria-hidden="true">
 <div class="team">
@@ -86,9 +86,7 @@
 <div class="seal">✦ Таможня ✦<br>Москва</div>
 </div>
 <figcaption id="caption"></figcaption>
-<div class="chapters" role="group" aria-label="Сцены путешествия">
-<button>Океан</button><button>Москва</button><button>Петербург</button><button id="play" aria-label="Пауза">Ⅱ</button>
-</div>
+<button id="play" aria-label="Пауза">Ⅱ</button>
 </figure>
 <div id="arrival"><small>Ожидаем прибытия</small><h2 id="date"></h2><div id="clock"></div></div>
 <details><summary>Бортовой журнал</summary><ol id="log"></ol></details>

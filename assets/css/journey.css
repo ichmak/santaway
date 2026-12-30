@@ -2,20 +2,17 @@
 .panorama{position:relative;overflow:hidden;margin:16px 0;aspect-ratio:3.12;background:url(../images/route.webp) center 0/100% auto no-repeat;border-radius:10px;box-shadow:0 0 0 1px #ffda9040}
 [data-place="1"] .panorama{background-position:center 49%}
 [data-place="2"] .panorama{background-position:center bottom}
-.team{position:absolute;width:44%;left:0;top:0;filter:drop-shadow(0 0 3px #ffd78a99);animation:crossing 7s linear both}
+.team{position:absolute;width:44%;left:0;top:0;filter:drop-shadow(0 0 3px #ffd78a99);animation:crossing 7s linear infinite}
 .team svg{display:block;width:100%;height:auto;overflow:visible;stroke:none}
 [data-place="1"] .team{animation-name:landing}
 [data-place="2"] .team{animation-name:neva}
 .hoof{transform-box:fill-box;transform-origin:top;animation:stride .42s ease-in-out infinite alternate}
 .rear{animation-direction:alternate-reverse}
-[data-place="1"] .hoof{animation:halt 7s both}
+[data-place="1"] .hoof{animation:halt 7s infinite}
 .seal{display:none;position:absolute;top:10%;left:25%;border:3px double;border-radius:6px;color:#ffe9ac;background:#0a1a39db;padding:1% 3%;font:bold clamp(11px,2.4vw,19px)/1.2 Georgia;text-transform:uppercase;letter-spacing:.08em;transform:rotate(-9deg)}
-[data-place="1"] .seal{display:block;animation:stamp 7s both}
+[data-place="1"] .seal{display:block;animation:stamp 7s infinite}
 #caption{font:italic 20px/1.35 Georgia,serif;min-height:2.7em;text-wrap:balance}
-.chapters{display:flex;justify-content:center;gap:6px;margin-top:8px}
-.chapters button{padding:0 14px;min-height:44px;font-size:14px}
-.chapters [aria-pressed=true]{color:#09162a;background:var(--gold)}
-#play{min-width:44px;padding:0}
+#play{width:44px;min-height:44px;padding:0;margin:8px auto 0}
 #journey.paused *{animation-play-state:paused}
 @keyframes crossing{
  0%{transform:translate(-105%,100%) rotate(-12deg)}
@@ -33,15 +30,13 @@
 @keyframes neva{
  0%{transform:translate(-110%,100%) rotate(-12deg)}
  45%{transform:translate(54%,2%) rotate(-6deg)}
- 75%{transform:translate(68%,28%) rotate(3deg)}
- 100%{transform:translate(70%,24%)}
+ 70%{transform:translate(112%,28%) rotate(3deg)}
+ 100%{transform:translate(245%,-15%) rotate(-12deg)}
 }
 @keyframes stride{from{transform:rotate(-48deg)}to{transform:rotate(44deg)}}
 @keyframes halt{0%,30%,100%{transform:rotate(30deg)}45%,82%{transform:none}}
 @keyframes stamp{0%,49%{opacity:0;transform:scale(2) rotate(-9deg)}54%,80%{opacity:1;transform:rotate(-9deg)}86%,100%{opacity:0}}
 @media(max-width:550px){
- .chapters{gap:4px}
- .chapters button{font-size:clamp(11px,3.35vw,14px);padding:0 2.2vw}
  #caption{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){

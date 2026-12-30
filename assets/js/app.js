@@ -40,6 +40,7 @@ async function refresh(){
   last = data
   const history = Array.isArray(data.history)?data.history.filter(s=>Object.hasOwn(stages,s)):[]
   const current = history.at(-1)
+  updateJourney(current)
   const step = route.indexOf(history.filter(s=>s!=='delay').at(-1))
   el('state').textContent = stages[current] || 'Ждём весточку от эльфов'
   el('log').innerHTML = history.map(s=>'<li>'+stages[s]+'</li>').join('')

@@ -1,49 +1,41 @@
-{
+const updateJourney = (() => {
   const film = document.getElementById('journey')
-  const team = film.querySelector('.team')
   const play = document.getElementById('play')
-  const chapters = [...film.querySelectorAll('.chapters button:not(#play)')]
   const captions = [
     'Над Атлантикой Рудольф держит курс по звёздам.',
     'Московская таможня. «Ваши паспорта, пожалуйста! И на оленей тоже».',
     'Впереди огни Петербурга! Ещё один вираж над Невой…'
   ]
+  const scenes = new Map([
+    ['ocean', 0],
+    ['customs', 1],
+    ['cleared', 2],
+    ['local', 2]
+  ])
   const still = matchMedia('(prefers-reduced-motion: reduce)')
-  let scene = 0, visible = false, paused = false, finished = false
+  let visible = false, paused = false
   function sync(){
-    film.classList.toggle('paused', !visible || document.hidden || paused || finished || still.matches)
-    play.textContent = finished ? '↻' : paused ? '▶' : 'Ⅱ'
-    play.setAttribute('aria-label', finished ? 'Повторить маршрут' : paused ? 'Продолжить' : 'Пауза')
+    film.classList.toggle('paused', !visible || document.hidden || paused || still.matches)
+    play.textContent = paused ? '▶' : 'Ⅱ'
+    play.setAttribute('aria-label', paused ? 'Продолжить' : 'Пауза')
   }
-  function show(index){
-    scene = index
-    finished = paused = false
-    film.dataset.place = index
-    film.querySelector('figcaption').textContent = captions[index]
-    chapters.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+  play.onclick = () => {
+    paused = !paused
     sync()
   }
-  team.addEventListener('animationend',event=>{
-    if(event.target!==team) return
-    if(scene<2) show(scene+1)
-    else { finished=true; sync() }
-  })
-  chapters.forEach((button,i)=>button.onclick=()=>{
-    if(scene===i) {
-      for(const animation of film.getAnimations({subtree:true})) animation.currentTime=0
-    }
-    show(i)
-  })
-  play.onclick=()=>{
-    if(finished) return show(0)
-    paused=!paused
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= 0.5
     sync()
-  }
-  new IntersectionObserver(([entry])=>{
-    visible=entry.intersectionRatio>=0.5
-    sync()
-  },{threshold:[0,0.5]}).observe(film.querySelector('.panorama'))
+  }, {threshold:[0,0.5]}).observe(film.querySelector('.panorama'))
   document.addEventListener('visibilitychange',sync)
   still.addEventListener('change',sync)
-  show(0)
-}
+
+  return stage => {
+    const scene = scenes.get(stage)
+    film.hidden = scene === undefined
+    if (film.hidden) return
+    film.dataset.place = scene
+    film.querySelector('figcaption').textContent = captions[scene]
+    sync()
+  }
+})()
