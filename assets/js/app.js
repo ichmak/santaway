@@ -51,7 +51,8 @@ async function refresh(){
   bar.setAttribute('aria-valuenow',Math.round(percent))
   bar.innerHTML = route.map((_,i)=>'<b class="'+(i===step?'past here':i<step?'past':'')+'"></b>').join('')
   const done = current==='delivered'
-  for(const id of ['arrival','lead','story','fast']) el(id).style.display=done?'none':''
+  showEnding(done)
+  for(const id of ['arrival','lead','story']) el(id).style.display=done?'none':''
   target = Date.parse((data.eta || config.eta || '2027-01-13')+'T00:00:00+03:00')
   el('date').textContent = target?new Date(target).toLocaleDateString('ru',{dateStyle:'long',timeZone:'Europe/Moscow'}):'Дата уточняется'
   el('clock').textContent=''
@@ -74,7 +75,7 @@ el('gate').onsubmit=async event=>{
     const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))
     const letter=JSON.parse(new TextDecoder().decode(clear))
     el('name').textContent=letter.name+'!'
-    el('letter').textContent=letter.message
+    openMagic(letter)
     pin.value=''
     el('gate').remove()
     document.querySelector('main').hidden=false
@@ -89,9 +90,15 @@ el('gate').onsubmit=async event=>{
     button.disabled=false
   }
 }
-el('mail').onclick=()=>document.querySelector('dialog').showModal()
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let timeout
+function say(text){
+  el('reply').textContent=text
+  clearTimeout(timeout)
+  timeout=setTimeout(()=>el('reply').textContent='',4500)
+}
+let rushes=0
 function reactions(id,lines){
   let prev=-1
   el(id).onclick=()=>{
@@ -99,9 +106,13 @@ function reactions(id,lines){
     do n=Math.floor(Math.random()*lines.length); while(n===prev)
     prev=n
     const reply=el('reply')
-    reply.textContent=lines[n]
-    clearTimeout(timeout)
-    timeout=setTimeout(()=>reply.textContent='',3600)
+    if(id==='fast' && ++rushes%10===0){
+      say('Забастовка! Олени требуют три минуты тишины и тазик морковки.')
+      document.body.classList.add('strike')
+      setTimeout(()=>document.body.classList.remove('strike'),6000)
+      return
+    }
+    say(lines[n])
     if(reduced.matches) return
     const movement=['translateY(-12px)','translateX(12px)','rotate(9deg)','scale(1.09)','rotate(-8deg)'][n]
     el(id).animate([{transform:'none'},{transform:movement},{transform:'none'}],{duration:380,iterations:2})

@@ -6,10 +6,12 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#061129">
 <title>Santa Express • Письмо с Северного полюса</title>
-<link rel="stylesheet" href="assets/css/journey.css?v=stage1">
+<link rel="stylesheet" href="assets/css/journey.css?v=magic1">
 <link rel="stylesheet" href="assets/css/style.css">
-<script defer src="assets/js/app.js?v=stage1"></script>
-<script defer src="assets/js/journey.js?v=stage1"></script>
+<script defer src="assets/js/app.js?v=magic1"></script>
+<script defer src="assets/js/journey.js?v=magic1"></script>
+<link rel="stylesheet" href="assets/css/magic.css">
+<script defer src="assets/js/magic.js"></script>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="ray" d="M12 12V1m-3 3 3 3 3-3"/>
@@ -30,14 +32,23 @@
 </form>
 <main hidden>
 <section class="hero">
-<div class="sky"><div class="flight"></div></div>
-<header><svg viewBox="0 0 24 24"><use href="#flake"/></svg>Santa Express
+<div class="sky"><div class="flight"></div><div class="lights"></div><div id="home"></div></div>
+<button id="moon" aria-label="Луна"></button>
+<button id="star" aria-label="Загадать желание">✦</button>
+<button id="eva" aria-label="Узнать у Евы секрет"><img src="assets/images/eva.webp" alt=""><span></span></button>
+<header><button id="storm" aria-label="Вызвать метель"><svg viewBox="0 0 24 24"><use href="#flake"/></svg></button>Santa Express
 <button id="mail" aria-label="Открыть тайное письмо"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg></button></header>
 <article>
 <small>Северный полюс</small>
 <h1>Хо-хо-хо, <i id="name">любимая!</i></h1>
 <p id="lead">Не переживай, я уже еду с твоим подарком!</p>
 <p id="story">Немного не рассчитал маршрут. Олени стараются изо всех сил, но путь оказался длиннее, чем ожидалось.</p>
+<div id="ending" hidden>
+<p>Я всё-таки успел к тебе этой зимой! У крыльца нас уже ждала Ева. По её словам, она узнала звон моих бубенцов ещё за три квартала.</p>
+<p>Весь этот путь я вёз тебе одно маленькое «я о тебе думаю». А вот и сам подарок.</p>
+<p><i>С Новым годом! Твой Дед Мороз</i></p>
+<button id="lastLetter">Открыть последнее письмо от мужа</button>
+</div>
 <div class="actions">
 <button id="fast"><svg viewBox="0 0 24 24"><path d="M5 16q2-2 2-7a5 5 0 0 1 10 0q0 5 2 7v1H5zM10 20q2 3 4 0M12 2V1M2 9q0-4 3-6m14 0q3 2 3 6"/></svg>Поторопить оленей</button>
 <button id="gift"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 7h20v4H2zM12 7v14M12 7C1 7 6-4 12 7c11 0 6-11 0 0"/></svg>Что в подарке?</button>
@@ -94,5 +105,5 @@
 </section></main>
 <div id="snow" aria-hidden="true"></div>
 <div id="reply" role="status"></div>
-<dialog><form method="dialog"><button aria-label="Закрыть">×</button></form><small>Только для тебя</small><p id="letter"></p>♡</dialog>
+<dialog><form method="dialog"><button aria-label="Закрыть">×</button></form><small id="letterTitle">Только для тебя</small><p id="letter"></p>♡</dialog>
 </body></html>
