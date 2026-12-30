@@ -1,26 +1,44 @@
-async function initCoupons({couponUrl, couponKey}){
+async function initCoupons(){
+  const link = new URLSearchParams(location.hash.slice(1))
+  const couponUrl = link.get('app')
+  const couponKey = link.get('ticket')
+  if(couponKey && couponUrl){
+    history.replaceState(null,'',location.pathname+location.search)
+    try { sessionStorage.setItem('coupons', JSON.stringify([couponUrl,couponKey])) } catch {}
+  }
+  let access = [couponUrl,couponKey]
+  if(!couponKey){
+    try { access = JSON.parse(sessionStorage.getItem('coupons')) || access } catch {}
+  }
+  return loadCoupons(...access)
+}
+async function loadCoupons(couponUrl,couponKey){
   const cfg = await read('coupons')
   if(!cfg.items?.length) return
-  const bot = couponUrl && couponKey
+  const configured = couponKey && /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(couponUrl)
+  let bot = false
   const dialog = el('voucher')
   const note = el('note')
   const personal = el('personal')
   const send = el('sendCoupon')
   const receipt = el('receipt')
   const form = el('claim')
-  let selected, states = {}, busy = false, checking = false
+  let selected, states = {}, busy = false, checking = false, revision = 0
 
-  async function api(path, body){
+  async function api(action, body){
     const controller = new AbortController()
-    const timer = setTimeout(()=>controller.abort(),15000)
+    const timer = setTimeout(()=>controller.abort(),30000)
     try{
-      const response = await fetch(couponUrl+path,{
-        method:'POST', redirect:'error', cache:'no-store', signal:controller.signal,
-        headers:{Authorization:'Bearer '+couponKey,'Content-Type':'application/json'},
-        body:JSON.stringify(body)
+      // A simple POST avoids an OPTIONS preflight. ContentService redirects the result.
+      const response = await fetch(couponUrl,{
+        method:'POST', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal,
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({action,key:couponKey,...body})
       })
       if(!response.ok) throw Error()
-      return await response.json()
+      const result = await response.json()
+      if(!result.ok || !result.states) throw Error()
+      return result.states
     }finally{clearTimeout(timer)}
   }
 
@@ -72,11 +90,15 @@ async function initCoupons({couponUrl, couponKey}){
     note.setCustomValidity('')
   }
   note.oninput = ()=>note.setCustomValidity('')
-  send.textContent = bot ? cfg.confirm : navigator.share ? cfg.share : cfg.copy
-  el('disclosure').textContent = bot ?
-    'Муж получит название купона и комментарий в Telegram.' :
-    navigator.share ? 'Выбери чат с мужем и подтверди отправку.' :
-    'Скопируй текст и отправь его мужу в удобном мессенджере.'
+  function setMode(connected){
+    bot = connected
+    send.textContent = bot ? cfg.confirm : navigator.share ? cfg.share : cfg.copy
+    el('disclosure').textContent = bot ?
+      'Муж получит название купона и комментарий в Telegram.' :
+      navigator.share ? 'Выбери чат с мужем и подтверди отправку.' :
+      'Скопируй текст и отправь его мужу в удобном мессенджере.'
+  }
+  setMode(false)
 
   form.onsubmit = async event=>{
     event.preventDefault()
@@ -88,12 +110,13 @@ async function initCoupons({couponUrl, couponKey}){
       return
     }
     const text = ['Santa Express · Хочу воспользоваться купоном «'+selected.title+'»',comment].filter(Boolean).join('\n')
+    revision++
     busy = send.disabled = true
     receipt.textContent = ''
     try{
       if(bot){
         receipt.textContent = 'Передаём сообщение…'
-        states = await api('/claim',{id:selected.id,comment})
+        states = await api('claim',{id:selected.id,comment})
         render()
         showState()
       }else if(navigator.share){
@@ -109,25 +132,28 @@ async function initCoupons({couponUrl, couponKey}){
   }
 
   async function sync(){
-    if(!bot || busy || checking || document.hidden) return
+    if(!configured || busy || checking || document.hidden) return
     checking = true
+    const pending = revision
     try{
-      const next = await api('/status',{})
-      if(!busy && JSON.stringify(next)!==JSON.stringify(states)){
+      const next = await api('status',{})
+      if(!bot && !dialog.open && !busy) setMode(true)
+      if(pending===revision && !busy && JSON.stringify(next)!==JSON.stringify(states)){
         states = next
         render()
         if(dialog.open) showState()
       }
-    }catch{ /* Keep the last confirmed stamps when offline. */ }
+    }catch{ if(!dialog.open && !busy) setMode(false) }
     finally{checking=false}
   }
   el('couponTitle').textContent = cfg.title
   el('couponIntro').textContent = cfg.intro
   render()
   el('coupons').hidden = false
-  if(bot){
+  if(configured){
     sync()
     setInterval(sync,60000)
     document.addEventListener('visibilitychange',sync)
+    dialog.addEventListener('close',()=>{ if(!bot) sync() })
   }
 }

@@ -81,7 +81,7 @@ el('gate').onsubmit=async event=>{
     document.querySelector('main').hidden=false
     window.scrollTo(0,0)
     refresh()
-    initCoupons(letter).catch(()=>{})
+    initCoupons().catch(()=>{})
     setInterval(tick,1000)
     setInterval(refresh,300000)
   } catch(error) {
