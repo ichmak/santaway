@@ -47,7 +47,23 @@ def update(data, info):
         data['eta'] = date.fromisoformat(eta[:10]).isoformat()
 
 
-STAGES = set('ordered processing sent warehouse airport boarding ocean customs cleared local delivered delay'.split())
+ROUTE = 'ordered processing sent warehouse airport boarding ocean customs cleared local delivered'.split()
+
+
+def set_manual_stage(history, stage):
+    if stage == 'delay':
+        if history[-1:] != [stage]:
+            history.append(stage)
+        return
+    if stage not in ROUTE:
+        raise ValueError('Unknown stage')
+    # A manual rollback corrects the route. Never infer skipped stops.
+    earlier = ROUTE[:ROUTE.index(stage)]
+    for i, previous in enumerate(history):
+        if previous != 'delay' and previous not in earlier:
+            del history[i:]
+            break
+    history.append(stage)
 
 
 def main():
@@ -57,10 +73,7 @@ def main():
     if eta or label not in ('', 'Без изменений'):
         if label not in ('', 'Без изменений'):
             stage = label.split('(')[-1].rstrip(')')
-            if stage not in STAGES:
-                raise ValueError('Unknown stage')
-            if data['history'][-1:] != [stage]:
-                data['history'].append(stage)
+            set_manual_stage(data['history'], stage)
         if eta:
             data['eta'] = date.fromisoformat(eta).isoformat()
     elif os.getenv('TRACK_MODE') == '17track':
