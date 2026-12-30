@@ -47,13 +47,34 @@ def update(data, info):
         data['eta'] = date.fromisoformat(eta[:10]).isoformat()
 
 
-if __name__ == '__main__' and os.getenv('TRACK_MODE') == '17track':
+STAGES = set('ordered processing sent warehouse airport boarding ocean customs cleared local delivered delay'.split())
+
+
+def main():
     data = json.loads(path.read_text())
-    try:
-        update(data, query())
-    except Exception:
-        print('::warning::Tracking unavailable. Keeping previous snapshot.')
+    label = os.getenv('MANUAL_STAGE', '')
+    eta = os.getenv('MANUAL_ETA', '').strip()
+    if eta or label not in ('', 'Без изменений'):
+        if label not in ('', 'Без изменений'):
+            stage = label.split('(')[-1].rstrip(')')
+            if stage not in STAGES:
+                raise ValueError('Unknown stage')
+            if data['history'][-1:] != [stage]:
+                data['history'].append(stage)
+        if eta:
+            data['eta'] = date.fromisoformat(eta).isoformat()
+    elif os.getenv('TRACK_MODE') == '17track':
+        try:
+            update(data, query())
+        except Exception:
+            print('::warning::Tracking unavailable. Keeping previous snapshot.')
+            return
     else:
-        temp = path.with_suffix('.tmp')
-        temp.write_text(json.dumps(data, separators=(',', ':')) + '\n')
-        temp.replace(path)
+        return
+    temp = path.with_suffix('.tmp')
+    temp.write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    temp.replace(path)
+
+
+if __name__ == '__main__':
+    main()

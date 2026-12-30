@@ -2,7 +2,10 @@ const el = id => document.getElementById(id)
 const stages = {
   ordered:'Подарок внесён в секретный список',
   processing:'Эльфы готовят подарок',
+  sent:'Эльфы отправили подарок на склад Деда Мороза',
   warehouse:'Подарок загружен в сани',
+  airport:'Сани направляются к взлётной полосе',
+  boarding:'Олени ждут разрешения на взлёт',
   ocean:'Сани пересекают океан',
   customs:'Олени проходят паспортный контроль',
   cleared:'Дед Мороз продолжает путешествие',
@@ -42,13 +45,13 @@ async function refresh(){
   el('log').innerHTML = history.map(s=>'<li>'+stages[s]+'</li>').join('')
   document.querySelector('details').hidden = !history.length
   const bar = el('route')
-  const percent = Math.max(0,step)/7*100
+  const percent = Math.max(0,step)/(route.length-1)*100
   bar.style.setProperty('--done',percent+'%')
   bar.setAttribute('aria-valuenow',Math.round(percent))
   bar.innerHTML = route.map((_,i)=>'<b class="'+(i===step?'past here':i<step?'past':'')+'"></b>').join('')
   const done = current==='delivered'
   for(const id of ['arrival','lead','story','fast']) el(id).style.display=done?'none':''
-  target = Date.parse((data.eta || config.eta || '2027-01-07')+'T00:00:00+03:00')
+  target = Date.parse((data.eta || config.eta || '2027-01-13')+'T00:00:00+03:00')
   el('date').textContent = target?new Date(target).toLocaleDateString('ru',{dateStyle:'long',timeZone:'Europe/Moscow'}):'Дата уточняется'
   el('clock').textContent=''
   tick()

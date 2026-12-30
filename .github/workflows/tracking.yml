@@ -3,6 +3,29 @@ on:
   schedule:
     - cron: '17 */2 * * *'
   workflow_dispatch:
+    inputs:
+      stage:
+        description: Подтверждённый этап USmall
+        type: choice
+        default: Без изменений
+        options:
+          - Без изменений
+          - Оформлен (ordered)
+          - Обработка (processing)
+          - Отправлен на склад (sent)
+          - На складе (warehouse)
+          - Отправлен в аэропорт (airport)
+          - Ждёт погрузки (boarding)
+          - Международная перевозка (ocean)
+          - Проходит таможню (customs)
+          - Таможня пройдена (cleared)
+          - Едет в пункт выдачи (local)
+          - Выдана (delivered)
+          - Задержка (delay)
+      eta:
+        description: Новая дата доставки (ГГГГ-ММ-ДД), можно оставить пустой
+        type: string
+        required: false
   push:
     branches: [main]
 permissions:
@@ -23,6 +46,8 @@ jobs:
       - name: Refresh
         if: github.event_name != 'push'
         env:
+          MANUAL_STAGE: ${{ inputs.stage }}
+          MANUAL_ETA: ${{ inputs.eta }}
           TRACK_MODE: ${{ vars.TRACK_MODE }}
           TRACK_TOKEN: ${{ secrets.TRACK_TOKEN }}
           TRACK_NUMBER: ${{ secrets.TRACK_NUMBER }}
