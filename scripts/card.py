@@ -17,7 +17,7 @@ for extension in ['png', 'svg']:
 (out / 'card.html').write_text(f'''<!doctype html><meta charset="utf-8">
 <title>Santa Express</title>
 <style>
-@page{{size:A6 portrait;margin:0}}
+@page{{size:105mm 148mm;margin:0}}
 body{{margin:0;width:105mm;height:148mm;padding:6mm;box-sizing:border-box;
 font:12pt Georgia,serif;color:#13294b;text-align:center;background:#fffbef;
 -webkit-print-color-adjust:exact;print-color-adjust:exact}}
